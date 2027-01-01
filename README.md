@@ -1,66 +1,35 @@
-<h1 align="center">Hi 👋, I'm Dhrumil Thakar</h1>
-<h3 align="center">Computer Engineering Student | Aspiring Software Developer from India</h3>
+<div align="center">
 
-<p align="center">
-  <a href="https://dhrumilthakar.github.io/Portfolio/">🌐 Portfolio</a> •
-  <a href="mailto:dhruvmilthakar@gmail.com">📧 Email</a> •
-  <a href="https://www.linkedin.com/in/dhrumil-thakar-69113b292">💼 LinkedIn</a>
-</p>
+# Dhrumil Thakar
 
----
+**Backend Developer Intern @ Meditab · Computer Engineering '27**
 
-# 🚀 About Me
+[Portfolio](https://dhrumilthakar.github.io/Portfolio/) · [LinkedIn](https://www.linkedin.com/in/dhrumil-thakar-69113b292/) · [LeetCode](https://leetcode.com/u/O9izUxV4gP/)
 
-- 🌱 Currently learning **C# & PostgreSQL**
-- 💻 Mainly working with **Java, Kotlin, Python, Android**
-- 🎯 Goal: Build strong software projects and crack top placements
-- 👨‍💻 All my projects: **https://dhrumilthakar.github.io/Portfolio/**
-- 📫 Reach me at: **dhruvmilthakar@gmail.com**
+<img src="assets/dev-room.gif" alt="Animated pixel-art developer room showing public GitHub activity, languages and optional city weather" width="960" />
 
----
+<sub>KAIZEN / DEV ROOM · Refreshes periodically from public GitHub activity · Weather data: <a href="https://open-meteo.com/">Open-Meteo</a></sub>
 
-# 🧠 Core Skills  
+</div>
 
-| Domain                | Technologies & Tools                        |
-|----------------------|--------------------------------------------|
-| **Languages**         | Java • Kotlin • Python                    |
-| **Mobile**            | Android (XML, Kotlin)                     |
-| **Backend/Web**       | Django • Node.js • HTML • CSS • JavaScript |
-| **Databases**         | MySQL • PostgreSQL • MongoDB              |
-| **Developer Tools**   | Git • GitHub • IntelliJ IDEA • VS Code • Jupyter |
+## About me
 
----
+I build and maintain backend features for healthcare software using C#, .NET and PostgreSQL. I enjoy understanding the full path from an API request to the database and back. I also have experience in Android development with Kotlin.
 
-# 🏆 LeetCode
+## My toolkit
 
-<!-- LeetCode Profile Badge -->
-<p align="center">
-  <a href="https://leetcode.com/u/dhrumilthakar/" target="_blank">
-    <img src="https://img.shields.io/badge/LeetCode-Dhrumil%20Thakar-orange?style=for-the-badge&logo=leetcode&logoColor=white" />
-  </a>
-</p>
+| Core stack | Tools |
+| :-- | :-- |
+| Backend | C# · .NET · REST APIs |
+| Database | PostgreSQL · SQL |
+| Testing & debugging | Postman · DBeaver · Visual Studio |
+| Other experience | Java · Kotlin · Python · Android |
+| Exploring next | Spring Boot · System design |
 
-<!-- LeetCode Achievements / Animations -->
-<p align="center">
-  <a href="https://leetcode.com/u/dhrumilthakar/" target="_blank">
-    <img src="https://assets.leetcode.com/static_assets/others/Quest_Math.gif" width="220" />
-  </a>
-  <a href="https://leetcode.com/u/dhrumilthakar/" target="_blank">
-    <img src="https://assets.leetcode.com/static_assets/others/50.gif" width="220" />
-  </a>
-  <a href="https://leetcode.com/u/dhrumilthakar/" target="_blank">
-    <img src="https://assets.leetcode.com/static_assets/marketing/3.gif" width="220" />
-  </a>
-  <a href="https://leetcode.com/u/dhrumilthakar/" target="_blank">
-    <img src="https://assets.leetcode.com/static_assets/marketing/4.gif" width="220" />
-  </a>
-  <a href="https://leetcode.com/u/dhrumilthakar/" target="_blank">
-    <img src="https://assets.leetcode.com/static_assets/others/100.gif" width="220" />
-  </a>
- <a href="https://leetcode.com/u/dhrumilthakar/" target="_blank">
-    <img src="https://assets.leetcode.com/static_assets/others/Quest_data.gif" width="220" />
-  </a>
-</p>
+## Selected projects
 
----
-⭐ If you like my work, consider checking out my repositories and projects!
+- [SignalR Chat](https://github.com/DhrumilThakar/SignalR) — real-time messaging with ASP.NET MVC and SignalR.
+- [Polling System](https://github.com/DhrumilThakar/polling-system) — a Node.js application for polls.
+- [DSA in Java](https://github.com/DhrumilThakar/DSA-in-Java) — practicing data structures and problem-solving.
+
+> **Kaizen:** Get a little better every day.
