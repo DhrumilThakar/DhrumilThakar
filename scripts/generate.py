@@ -1,20 +1,59 @@
 """Original pixel room: generated image, with public GitHub & optional city weather."""
-import argparse, json, os, math, urllib.request, urllib.parse
+import argparse, json, urllib.request, urllib.parse
 from collections import Counter
 from datetime import datetime, timezone
+from functools import lru_cache
+from math import ceil
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "room.json").read_text())
 W,H=480,270
+FRAMES_PER_UPDATE = 32
 FONT="/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 BOLD="/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+@lru_cache(maxsize=None)
 def font(s,b=False):
-    try: return ImageFont.truetype(BOLD if b else FONT,s)
-    except OSError: return ImageFont.load_default(size=s)
+    for name in (BOLD if b else FONT, "consolab.ttf" if b else "consola.ttf"):
+        try:
+            return ImageFont.truetype(name, s)
+        except OSError:
+            continue
+    return ImageFont.load_default(size=s)
+
+
+def weather_condition(code):
+    if code in (0, 1):
+        return "Clear"
+    if code in (2, 3):
+        return "Cloudy"
+    if code in (45, 48):
+        return "Fog"
+    if code in (71, 73, 75, 77, 85, 86):
+        return "Snow"
+    if code in (95, 96, 99):
+        return "Storm"
+    if code in (51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82):
+        return "Rain"
+    return ""
+
+
+def draw_activity(image, message, frame):
+    width, height = 101, 12
+    ink = "#e7dcba"
+    screen = Image.new("RGB", (width, height), "#101d26")
+    draw = ImageDraw.Draw(screen)
+    typeface = font(8)
+    message_width = ceil(draw.textlength(message, font=typeface))
+    # Hold the first words briefly and let the end finish scrolling into view.
+    offset = max(0, message_width - width) * max(0, min(frame - 5, 22)) // 22
+    draw.text((-offset, 1), message, font=typeface, fill=ink, anchor="lt")
+    image.paste(screen, (198, 136))
+
+
 def fetch(url):
-    headers={"User-Agent":"Kaizen-README-Generator","Accept":"application/json"}
+    headers={"User-Agent":"Dev-Room-Generator","Accept":"application/json"}
     if url.startswith("https://api.github.com/"): headers["Accept"]="application/vnd.github+json"
     with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=15) as r:
         return json.load(r)
@@ -22,7 +61,12 @@ def get_data(offline):
     data={"weather":"Not updated","code":None,"day":1,
           "books":["C#","SQL","JAVA","KOTLIN","PYTHON"],
           "activity":["Public updates appear here","when the workflow runs."],"stamp":"PREVIEW / OFFLINE"}
-    if offline: return data
+    if offline:
+        if CONFIG.get("weather_enabled"):
+            data.update(weather="24°C", code=2)
+        else:
+            data["weather"] = "Weather off"
+        return data
     user=urllib.parse.quote(CONFIG["username"],safe="")
     try:
         repos=fetch(f"https://api.github.com/users/{user}/repos?sort=pushed&per_page=100&type=owner")
@@ -54,7 +98,7 @@ def get_data(offline):
             args=urllib.parse.urlencode({"latitude":CONFIG["latitude"],"longitude":CONFIG["longitude"],
                  "current":"temperature_2m,weather_code,is_day","timezone":"auto"})
             cur=fetch("https://api.open-meteo.com/v1/forecast?"+args)["current"]
-            data.update(weather=f"{round(cur['temperature_2m'])} C",code=cur["weather_code"],day=cur["is_day"])
+            data.update(weather=f"{round(cur['temperature_2m'])}°C",code=cur["weather_code"],day=cur["is_day"])
         except Exception as exc: print("Weather unavailable:",type(exc).__name__)
     else: data["weather"]="Weather off"
     data["stamp"]=datetime.now(timezone.utc).strftime("%d %b %H:%M UTC").upper()
@@ -68,9 +112,8 @@ def render(data, i):
     def line(x,y,x2,y2,c,w=1): d.line((x,y,x2,y2),fill=c,width=w)
     # Outer panel & wall
     r(3,3,476,266,"#263a42"); r(5,5,474,264,"#101820")
-    r(10,10,469,37,"#16242d"); t(19,15,"KAIZEN / DEV ROOM","#8ec8bc",10,True)
-    t(249,15,"DHRUMIL THAKAR","#e2efe6",10,True); t(19,28,"BACKEND ENGINEER IN PROGRESS","#819da0",7)
-    t(357,28,"EST. 2027","#a3b5ad",7)
+    r(10,10,469,37,"#16242d"); t(19,19,"DEVELOPER ROOM","#8ec8bc",11,True)
+    t(352,19,"DHRUMIL THAKAR","#e2efe6",11,True)
     r(10,40,469,212,"#26343c")
     for x in range(10,469,24): line(x,40,x,212,"#2a3a41")
     r(10,204,469,213,"#15222a"); r(10,214,469,245,"#36403e")
@@ -78,23 +121,37 @@ def render(data, i):
     for x in range(10,432,43): line(x,245,x+38,214,"#293430")
     # Window frame
     r(28,55,163,136,"#101b23"); r(32,59,159,132,"#685944"); r(36,63,155,128,"#91b2b5" if data["day"] else "#23354c")
+    condition = weather_condition(data["code"])
     sky="#9ebdba" if data["day"] else "#212e48"; r(38,65,153,126,sky)
-    if data["code"] is not None and data["code"]<=1 and data["day"]:
+    if condition == "Clear" and data["day"]:
         r(128,71,140,83,"#efd095"); r(125,74,143,80,"#efd095")
-    elif not data["day"]:
+    elif condition == "Clear":
         r(130,71,140,81,"#e3deb4"); r(135,69,142,77,sky)
+        for x,y in ((44,70),(57,83),(77,73),(113,77),(149,86)):
+            r(x,y,x+1,y+1,"#a4b1c7")
     else:
+        cloud = "#d0ded4" if data["day"] else "#5d7088"
         for x,y in [(48,74),(92,80),(126,72)]:
-            r(x,y+4,x+19,y+8,"#d0ded4"); r(x+5,y,x+13,y+6,"#d0ded4")
+            x += (0, 1, 2, 1)[(i // 4) % 4]
+            r(x,y+4,x+19,y+8,cloud); r(x+5,y,x+13,y+6,cloud)
     p([(38,116),(62,94),(82,110),(111,87),(153,109),(153,126),(38,126)],"#387372" if data["day"] else "#384c66")
     p([(38,122),(72,105),(96,120),(123,103),(153,116),(153,126),(38,126)],"#315c60")
     for x,y in [(48,92),(79,98),(133,99)]:
         r(x,y,x+9,126,"#56696c"); r(x+3,y+4,x+5,y+6,"#edce91")
-    if data["code"] is not None and data["code"]>=51:
+    if condition in ("Rain", "Storm"):
         for x in range(40,153,12): line(x+(i%3),71+(x%30),x-3+(i%3),77+(x%30),"#a8cad2")
+    elif condition == "Snow":
+        for x in range(42,151,13):
+            y = 68 + (x * 7 + i * 2) % 54
+            r(x+(i%3),y,x+1+(i%3),y+1,"#ebf1ea")
+    elif condition == "Fog":
+        for x,y in ((40,87),(107,88),(48,107),(85,117)):
+            r(x,y,x+41,y+2,"#9aadae")
     r(94,63,97,128,"#685944"); r(36,94,155,97,"#685944"); r(25,133,166,139,"#9b7a57")
     r(29,41,163,53,"#16242d"); t(34,43,CONFIG["city"].upper()[:10],"#b1c2b9",8,True)
-    t(84,43,data["weather"][:13],"#e7c98c",8,True)
+    t(86,43,data["weather"],"#e7c98c",8,True)
+    if condition:
+        t(94,142,condition.upper(),"#c1d0cc",7,True)
     # Book shelf
     r(300,53,451,106,"#17252b"); r(304,57,447,102,"#34403e"); r(299,103,453,109,"#86664a"); r(303,109,449,112,"#18242b")
     palette=["#936ca4","#387a8b","#c59162","#6d9a79","#a95e65"]
@@ -107,18 +164,16 @@ def render(data, i):
     t(302,44,"LANGUAGE SHELF","#9fb4aa",7,True)
     # wall poster
     r(174,53,284,98,"#102029"); r(178,57,280,94,"#34534f")
-    t(192,63,"MAKE IT WORK","#d8e7d1",9,True)
-    t(191,78,"MAKE IT BETTER","#b2c7b4",8,True)
+    t(197,63,"QUERY PLAN","#d8e7d1",9,True)
+    t(190,78,"EXPLAIN ANALYZE","#b2c7b4",8,True)
     # desk board and computer
     r(164,182,441,191,"#ad8058"); r(164,191,441,196,"#684a36")
     r(174,196,181,233,"#594538"); r(424,196,431,233,"#594538")
     r(186,113,309,169,"#111b23"); r(190,117,305,165,"#617977"); r(193,120,302,162,"#101d26")
     t(199,125,"RECENT PUBLIC WORK","#87c2af",7,True)
-    # scroll long commit title, clip to screen
-    msg=data["activity"][(i//20)%len(data["activity"])]
-    msg=msg.encode("ascii","replace").decode()[:49]
-    long=msg+"   |   "; start=min((i%20)*2,len(msg)-21) if len(msg)>21 else 0
-    t(199,139,(long[start:]+long[:start])[:21],"#e7dcba",7)
+    update, frame = divmod(i, FRAMES_PER_UPDATE)
+    msg = data["activity"][update % len(data["activity"])]
+    draw_activity(im, msg, frame)
     t(199,150,">$","#81c5a5",8,True)
     if i%4<2: r(213,151,218,157,"#81c5a5")
     r(239,169,255,178,"#647b79"); r(224,178,270,181,"#101b23")
@@ -135,6 +190,9 @@ def render(data, i):
     r(412,174,427,181,"#57615e"); r(418,142,421,175,"#596f70")
     p([(408,142),(415,128),(425,128),(433,142)],"#c4a573")
     r(409,142,432,144,"#e0c28c")
+    r(401,171,410,180,"#a55960"); r(411,173,413,177,"#ce8182")
+    if i % 8 < 6:
+        line(404+i%2,169,406+i%2,166-i%3,"#849a96")
     # server tower
     r(406,199,423,230,"#101b23");r(409,201,420,227,"#455b60")
     for y in (206,213,220): r(411,y,417,y+2,"#75d3ab" if i%3 else "#d7b47b")
@@ -160,9 +218,9 @@ def render(data, i):
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--offline",action="store_true");parser.add_argument("--output",type=Path,default=ROOT/"assets"/"dev-room.gif");args=parser.parse_args()
     data=get_data(args.offline)
-    frames=[render(data,i) for i in range(max(20,len(data["activity"])*20))]
+    frames=[render(data,i) for i in range(len(data["activity"]) * FRAMES_PER_UPDATE)]
     args.output.parent.mkdir(parents=True,exist_ok=True)
-    frames[0].save(args.output,save_all=True,append_images=frames[1:],duration=360,loop=0,optimize=True,disposal=2)
+    frames[0].save(args.output,save_all=True,append_images=frames[1:],duration=180,loop=0,optimize=True,disposal=2)
     if args.offline: frames[0].save(args.output.with_suffix(".png"))
     print(f"Rendered {len(frames)} frames to {args.output}")
 if __name__=="__main__": main()

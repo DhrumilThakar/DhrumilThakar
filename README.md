@@ -6,9 +6,9 @@
 
 [Portfolio](https://dhrumilthakar.github.io/Portfolio/) · [LinkedIn](https://www.linkedin.com/in/dhrumil-thakar-69113b292/) · [LeetCode](https://leetcode.com/u/O9izUxV4gP/)
 
-<img src="assets/dev-room.gif" alt="Animated pixel-art developer room showing public GitHub activity, languages and optional city weather" width="960" />
+<img src="assets/dev-room.gif" alt="Pixel-art developer room with a scrolling GitHub commit monitor, a programming-language bookshelf, a city weather window, and a sleeping cat" width="960" />
 
-<sub>KAIZEN / DEV ROOM · Refreshes periodically from public GitHub activity · Weather data: <a href="https://open-meteo.com/">Open-Meteo</a></sub>
+<sub>Recent public commits on the monitor · Top repository languages on the shelf · Weather from <a href="https://open-meteo.com/">Open-Meteo</a></sub>
 
 </div>
 
@@ -31,5 +31,3 @@ I build and maintain backend features for healthcare software using C#, .NET and
 - [SignalR Chat](https://github.com/DhrumilThakar/SignalR) — real-time messaging with ASP.NET MVC and SignalR.
 - [Polling System](https://github.com/DhrumilThakar/polling-system) — a Node.js application for polls.
 - [DSA in Java](https://github.com/DhrumilThakar/DSA-in-Java) — practicing data structures and problem-solving.
-
-> **Kaizen:** Get a little better every day.
