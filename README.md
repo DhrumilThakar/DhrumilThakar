@@ -6,7 +6,7 @@
 
 [Portfolio](https://dhrumilthakar.github.io/Portfolio/) · [LinkedIn](https://www.linkedin.com/in/dhrumil-thakar-69113b292/) · [LeetCode](https://leetcode.com/u/O9izUxV4gP/)
 
-<img src="assets/dev-room.gif" alt="Pixel-art developer room with a scrolling GitHub commit monitor, a programming-language bookshelf, a city weather window, and a sleeping cat" width="960" />
+<img src="assets/developer-loft.gif" alt="Animated pixel-art loft with a city skyline, a scrolling GitHub commit monitor, a bookshelf, and a sleeping ginger cat" width="960" />
 
 <sub>Recent public commits on the monitor · Top repository languages on the shelf · Weather from <a href="https://open-meteo.com/">Open-Meteo</a></sub>
 

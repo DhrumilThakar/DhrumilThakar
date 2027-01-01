@@ -39,17 +39,17 @@ def weather_condition(code):
     return ""
 
 
-def draw_activity(image, message, frame):
-    width, height = 101, 12
+def draw_activity(image, message, frame, position, width):
+    height = 12
     ink = "#e7dcba"
-    screen = Image.new("RGB", (width, height), "#101d26")
+    screen = Image.new("RGB", (width, height), "#28263c")
     draw = ImageDraw.Draw(screen)
     typeface = font(8)
     message_width = ceil(draw.textlength(message, font=typeface))
     # Hold the first words briefly and let the end finish scrolling into view.
     offset = max(0, message_width - width) * max(0, min(frame - 5, 22)) // 22
     draw.text((-offset, 1), message, font=typeface, fill=ink, anchor="lt")
-    image.paste(screen, (198, 136))
+    image.paste(screen, position)
 
 
 def fetch(url):
@@ -105,118 +105,175 @@ def get_data(offline):
     return data
 
 def render(data, i):
-    im=Image.new("RGB",(W,H),"#111820"); d=ImageDraw.Draw(im)
-    def r(x,y,x2,y2,c): d.rectangle((x,y,x2,y2),fill=c)
-    def p(points,c): d.polygon(points,fill=c)
-    def t(x,y,s,c="#d8e3df",size=8,b=False): d.text((x,y),s,font=font(size,b),fill=c,anchor="lt")
-    def line(x,y,x2,y2,c,w=1): d.line((x,y,x2,y2),fill=c,width=w)
-    # Outer panel & wall
-    r(3,3,476,266,"#263a42"); r(5,5,474,264,"#101820")
-    r(10,10,469,37,"#16242d"); t(19,19,"DEVELOPER ROOM","#8ec8bc",11,True)
-    t(352,19,"DHRUMIL THAKAR","#e2efe6",11,True)
-    r(10,40,469,212,"#26343c")
-    for x in range(10,469,24): line(x,40,x,212,"#2a3a41")
-    r(10,204,469,213,"#15222a"); r(10,214,469,245,"#36403e")
-    for y in (219,229,240): line(10,y,469,y,"#293430")
-    for x in range(10,432,43): line(x,245,x+38,214,"#293430")
-    # Window frame
-    r(28,55,163,136,"#101b23"); r(32,59,159,132,"#685944"); r(36,63,155,128,"#91b2b5" if data["day"] else "#23354c")
+    image = Image.new("RGB", (W, H), "#1b141f")
+    draw = ImageDraw.Draw(image)
+
+    def rect(box, color):
+        draw.rectangle(box, fill=color)
+
+    def poly(points, color):
+        draw.polygon(points, fill=color)
+
+    def text(position, label, color="#ffe4c5", size=8, bold=False, anchor="lt"):
+        draw.text(position, label, font=font(size, bold), fill=color, anchor=anchor)
+
+    def line(points, color, width=1):
+        draw.line(points, fill=color, width=width)
+
+    # Framed loft with warm wood and a rose-colored wall.
+    rect((4, 4, 475, 265), "#673c4c")
+    rect((6, 6, 473, 263), "#231923")
+    rect((10, 33, 469, 198), "#543348")
+    for y in range(37, 197, 16):
+        line((11, y, 468, y), "#623b50")
+        for x in range(21 + (y % 32) * 2, 467, 44):
+            line((x, y, x, y + 15), "#5d394e")
+    rect((10, 191, 469, 198), "#352333")
+    rect((10, 199, 469, 239), "#815046")
+    for y in (207, 219, 233):
+        line((10, y, 469, y), "#5d3940")
+    for x in range(30, 468, 38):
+        line((x, 239, 235 + (x - 235) * 3 // 4, 199), "#704348")
+    rect((10, 10, 469, 31), "#352434")
+    rect((18, 17, 24, 23), "#ed9e73")
+    text((32, 15), "DEVELOPER ROOM", size=11, bold=True)
+    text((461, 16), "DHRUMIL THAKAR", "#efb8a4", 10, True, "rt")
+
+    # A wide city window with a changing sky and foreground weather.
     condition = weather_condition(data["code"])
-    sky="#9ebdba" if data["day"] else "#212e48"; r(38,65,153,126,sky)
-    if condition == "Clear" and data["day"]:
-        r(128,71,140,83,"#efd095"); r(125,74,143,80,"#efd095")
-    elif condition == "Clear":
-        r(130,71,140,81,"#e3deb4"); r(135,69,142,77,sky)
-        for x,y in ((44,70),(57,83),(77,73),(113,77),(149,86)):
-            r(x,y,x+1,y+1,"#a4b1c7")
+    day = data["day"]
+    rect((20, 48, 225, 163), "#302235")
+    rect((25, 52, 220, 157), "#ad695e")
+    sky_colors = ("#52648d", "#827fac", "#bb8baa", "#e7a58e") if day else (
+        "#242842", "#303555", "#424066", "#665172"
+    )
+    for y, color in zip((57, 78, 99, 120), sky_colors):
+        rect((30, y, 215, y + 20), color)
+    rect((30, 141, 215, 151), sky_colors[-1])
+    if condition == "Clear":
+        if day:
+            draw.ellipse((174, 66, 190, 82), fill="#ffd7a1")
+        else:
+            draw.ellipse((176, 64, 190, 78), fill="#ffe0b8")
+            draw.ellipse((181, 62, 192, 74), fill=sky_colors[0])
+            for x, y in ((44, 69), (82, 75), (112, 64), (148, 72), (206, 65)):
+                rect((x, y, x + 1, y + 1), "#c5bdda")
     else:
-        cloud = "#d0ded4" if data["day"] else "#5d7088"
-        for x,y in [(48,74),(92,80),(126,72)]:
-            x += (0, 1, 2, 1)[(i // 4) % 4]
-            r(x,y+4,x+19,y+8,cloud); r(x+5,y,x+13,y+6,cloud)
-    p([(38,116),(62,94),(82,110),(111,87),(153,109),(153,126),(38,126)],"#387372" if data["day"] else "#384c66")
-    p([(38,122),(72,105),(96,120),(123,103),(153,116),(153,126),(38,126)],"#315c60")
-    for x,y in [(48,92),(79,98),(133,99)]:
-        r(x,y,x+9,126,"#56696c"); r(x+3,y+4,x+5,y+6,"#edce91")
-    if condition in ("Rain", "Storm"):
-        for x in range(40,153,12): line(x+(i%3),71+(x%30),x-3+(i%3),77+(x%30),"#a8cad2")
-    elif condition == "Snow":
-        for x in range(42,151,13):
-            y = 68 + (x * 7 + i * 2) % 54
-            r(x+(i%3),y,x+1+(i%3),y+1,"#ebf1ea")
-    elif condition == "Fog":
-        for x,y in ((40,87),(107,88),(48,107),(85,117)):
-            r(x,y,x+41,y+2,"#9aadae")
-    r(94,63,97,128,"#685944"); r(36,94,155,97,"#685944"); r(25,133,166,139,"#9b7a57")
-    r(29,41,163,53,"#16242d"); t(34,43,CONFIG["city"].upper()[:10],"#b1c2b9",8,True)
-    t(86,43,data["weather"],"#e7c98c",8,True)
-    if condition:
-        t(94,142,condition.upper(),"#c1d0cc",7,True)
-    # Book shelf
-    r(300,53,451,106,"#17252b"); r(304,57,447,102,"#34403e"); r(299,103,453,109,"#86664a"); r(303,109,449,112,"#18242b")
-    palette=["#936ca4","#387a8b","#c59162","#6d9a79","#a95e65"]
-    for j,name in enumerate(data["books"][:5]):
-        x=311+j*25; h=[36,42,34,38,30][j]
-        r(x,102-h,x+20,102,palette[j]);r(x+2,104-h,x+18,106-h,"#e9d8b2")
-        r(x+2,94,x+18,96,"#b7aca0")
-        short={"JAVASCRIPT":"JS","TYPESCRIPT":"TS","PYTHON":"PY","C#":"C#","KOTLIN":"KT","JAVA":"JAVA","HTML":"HTML","CSS":"CSS","SQL":"SQL","C++":"C++"}.get(name,name[:4])
-        t(x+2,82,short,"#f2ede1",7,True)
-    t(302,44,"LANGUAGE SHELF","#9fb4aa",7,True)
-    # wall poster
-    r(174,53,284,98,"#102029"); r(178,57,280,94,"#34534f")
-    t(197,63,"QUERY PLAN","#d8e7d1",9,True)
-    t(190,78,"EXPLAIN ANALYZE","#b2c7b4",8,True)
-    # desk board and computer
-    r(164,182,441,191,"#ad8058"); r(164,191,441,196,"#684a36")
-    r(174,196,181,233,"#594538"); r(424,196,431,233,"#594538")
-    r(186,113,309,169,"#111b23"); r(190,117,305,165,"#617977"); r(193,120,302,162,"#101d26")
-    t(199,125,"RECENT PUBLIC WORK","#87c2af",7,True)
+        cloud = "#c3a0b6" if day else "#68607f"
+        drift = (0, 1, 2, 3, 2, 1)[(i // 4) % 6]
+        for x, y in ((39, 69), (103, 82), (174, 72)):
+            x += drift
+            rect((x, y + 4, x + 27, y + 7), cloud)
+            rect((x + 5, y, x + 18, y + 5), cloud)
+
+    poly(((30, 123), (64, 107), (96, 120), (140, 100), (181, 120), (215, 110),
+          (215, 151), (30, 151)), "#665b80")
+    buildings = ((30, 121, 16), (48, 110, 19), (71, 127, 15), (89, 112, 17),
+                 (109, 122, 13), (126, 106, 23), (153, 125, 14), (171, 116, 20),
+                 (195, 106, 20))
+    for index, (x, y, width) in enumerate(buildings):
+        rect((x, y, x + width - 1, 151), ("#423b59", "#514460")[index % 2])
+        rect((x + 3, y - 3, x + width - 4, y), "#564863")
+        for wx in range(x + 3, x + width - 4, 6):
+            for wy in range(y + 7, 149, 7):
+                if (wx + wy + index) % 5 < 3:
+                    rect((wx, wy, wx + 2, wy + 2), "#d4a580" if day else "#f5be83")
+    if condition in ("Rain", "Storm", "Snow"):
+        for index, x in enumerate(range(34, 214, 9)):
+            y = 61 + (index * 17 + i * 3) % 81
+            if condition == "Snow":
+                rect((x, y, x + 1, y + 1), "#ebf1ea")
+            else:
+                line((x, y, x - 3, y + 5), "#b6bfd5")
+    if condition == "Fog":
+        for x, y in ((38, 96), (124, 102), (68, 122), (142, 132)):
+            rect((x, y, x + 57, y + 2), "#a294b1")
+    rect((120, 54, 125, 155), "#ad695e")
+    rect((28, 97, 216, 100), "#ad695e")
+    rect((17, 155, 228, 163), "#cc856c")
+    rect((17, 163, 228, 166), "#483044")
+    text((21, 37), CONFIG.get("city", "").upper()[:24], "#ffe4c5", 8, True)
+    weather = " | ".join(part for part in (data["weather"], condition) if part)
+    text((225, 37), weather, "#ffe4c5", 8, True, "rt")
+
+    # Books, support brackets, and a hanging plant.
+    rect((270, 93, 449, 100), "#ba795f")
+    rect((274, 101, 445, 105), "#342437")
+    for x in (279, 437):
+        poly(((x, 100), (x + 7, 100), (x, 111)), "#955b52")
+    book_colors = ("#c4777a", "#749e9e", "#b99964", "#9382ad", "#7f9f77")
+    book_labels = {"JAVASCRIPT": "JS", "TYPESCRIPT": "TS", "PYTHON": "PY", "KOTLIN": "KT"}
+    for index, name in enumerate(data["books"][:5]):
+        x = 280 + index * 24
+        top = (67, 59, 64, 70, 62)[index]
+        rect((x, top, x + 18, 92), book_colors[index])
+        rect((x + 2, top + 2, x + 16, top + 4), "#f3cfa8")
+        text((x + 9, 79), book_labels.get(name, name[:4]), "#231923", 7, True, "mt")
+    text((270, 46), "REPOSITORY LANGUAGES", "#efb8a4", 8, True)
+    poly(((409, 78), (434, 78), (431, 92), (412, 92)), "#c78770")
+    for points in (((421, 78), (417, 65), (407, 61), (412, 72)),
+                   ((422, 78), (426, 62), (437, 58), (433, 70)),
+                   ((427, 75), (441, 69), (447, 72), (435, 78))):
+        poly(points, "#91aa83")
+
+    # Desk, lit monitor, task lamp, and a steaming coffee mug.
+    rect((243, 183, 453, 191), "#d99a74")
+    rect((243, 191, 453, 196), "#a46051")
+    for x in (249, 440):
+        rect((x, 196, x + 5, 231), "#502f3d")
+    poly(((410, 147), (437, 147), (455, 182), (390, 182)), "#79504f")
+    rect((422, 147, 425, 178), "#8f6a63")
+    rect((413, 179, 435, 182), "#b48772")
+    poly(((409, 146), (416, 133), (430, 133), (438, 146)), "#e1aa7f")
+    rect((409, 146, 438, 149), "#ffcd98")
+    rect((259, 115, 402, 169), "#302538")
+    rect((262, 118, 399, 167), "#93757f")
+    rect((265, 121, 396, 164), "#28263c")
+    rect((265, 121, 396, 133), "#3e3a57")
+    text((270, 124), "RECENT GITHUB COMMITS", "#b7ded8", 8, True)
     update, frame = divmod(i, FRAMES_PER_UPDATE)
-    msg = data["activity"][update % len(data["activity"])]
-    draw_activity(im, msg, frame)
-    t(199,150,">$","#81c5a5",8,True)
-    if i%4<2: r(213,151,218,157,"#81c5a5")
-    r(239,169,255,178,"#647b79"); r(224,178,270,181,"#101b23")
-    # keyboard
-    r(192,178,220,181,"#595f60")
-    for x in range(194,217,4): r(x,179,x+2,179,"#bec1b2")
-    # secondary monitor backend schematic
-    r(316,127,399,172,"#121b23"); r(319,130,396,169,"#5f7775"); r(322,133,393,166,"#172a32")
-    t(327,137,"REST API","#b2dfd0",8,True)
-    t(327,149,"C#  >  SQL","#b7c1c4",7)
-    r(330,160,386,162,"#34534f");r(330,160,330+(i%8)*7,162,"#96c6a8")
-    r(352,172,362,178,"#667a75");r(344,178,370,181,"#132129")
-    # lamp
-    r(412,174,427,181,"#57615e"); r(418,142,421,175,"#596f70")
-    p([(408,142),(415,128),(425,128),(433,142)],"#c4a573")
-    r(409,142,432,144,"#e0c28c")
-    r(401,171,410,180,"#a55960"); r(411,173,413,177,"#ce8182")
+    message = data["activity"][update % len(data["activity"])]
+    draw_activity(image, message, frame, (270, 138), 121)
+    text((270, 153), ">", "#c4e4d7", bold=True)
+    if i % 8 < 5:
+        rect((280, 154, 285, 160), "#b7ded8")
+    rect((322, 170, 336, 178), "#93757f")
+    rect((306, 179, 353, 182), "#302538")
+    rect((265, 178, 299, 182), "#3f3448")
+    for x in range(268, 298, 4):
+        rect((x, 179, x + 2, 179), "#d3b8a6")
+    rect((375, 173, 385, 182), "#719a98")
+    line((386, 175, 389, 175, 389, 179, 386, 179), "#97c5b7")
     if i % 8 < 6:
-        line(404+i%2,169,406+i%2,166-i%3,"#849a96")
-    # server tower
-    r(406,199,423,230,"#101b23");r(409,201,420,227,"#455b60")
-    for y in (206,213,220): r(411,y,417,y+2,"#75d3ab" if i%3 else "#d7b47b")
-    # plant on cabinet
-    r(35,183,153,193,"#8a674e");r(38,193,150,231,"#594637")
-    r(45,200,143,211,"#73543e");r(45,217,143,226,"#73543e")
-    r(89,203,97,205,"#bdab89");r(89,220,97,222,"#bdab89")
-    r(42,170,62,182,"#b07c61");r(39,168,65,172,"#d59e78")
-    line(52,168,52,150,"#78a18b",2)
-    p([(52,160),(37,151),(36,145),(49,149)],"#649578")
-    p([(52,155),(65,142),(71,143),(67,151)],"#82ae88")
-    # cat curled up on sideboard
-    r(87,169,139,182,"#bd8456");r(95,164,128,177,"#d39b67")
-    r(119,157,138,171,"#d39b67");r(119,154,123,162,"#d39b67");r(134,153,138,161,"#d39b67")
-    r(123,163,131,164,"#6f4e3b");r(135,166,138,167,"#654b41")
-    r(81,174,98,178,"#cb905b");r(79,171,83,176,"#cb905b")
-    if i%6<4: t(139+(i%3),151-(i%3)*3,"z","#adbfbb",9,True)
-    # footnote
-    r(10,246,469,260,"#18252d");t(18,250,"C# / POSTGRESQL / APIs","#9bc5b9",7,True)
-    t(204,250,"UPDATED: "+data["stamp"],"#a1b2aa",7)
-    return im.resize((960,540),Image.Resampling.NEAREST)
+        line((378, 171, 377 + i % 3, 168, 380 + i % 3, 166), "#d7b7ae")
+
+    # Woven rug and a curled-up ginger cat in the foreground.
+    poly(((51, 193), (191, 193), (223, 230), (24, 230)), "#a26375")
+    poly(((59, 196), (184, 196), (209, 225), (38, 225)), "#6b4058")
+    for x in range(49, 206, 10):
+        line((x, 226, x - 2, 230), "#e2a187")
+    draw.ellipse((90, 200, 165, 220), fill="#4e3349")
+    breath = (i // 4) % 2
+    draw.ellipse((92, 193 - breath, 146, 216), fill="#d99768")
+    draw.ellipse((103, 198 - breath, 143, 213), fill="#efb282")
+    rect((132, 196, 155, 211), "#dfa371")
+    poly(((131, 199), (132, 190), (141, 198)), "#dfa371")
+    poly(((148, 198), (154, 190), (155, 200)), "#dfa371")
+    line((137, 203, 141, 204, 143, 203), "#693f43")
+    line((148, 203, 151, 204, 153, 203), "#693f43")
+    rect((145, 206, 147, 207), "#93575a")
+    line((99, 206, 98, 211, 110, 215, 123, 214), "#b46e59", 3)
+    if i % 8 < 6:
+        text((159 + i % 4, 193 - i % 4 * 2), "z", "#ffe4c5", 8, True)
+
+    rect((10, 243, 469, 259), "#352434")
+    text((18, 247), "C# / .NET / POSTGRESQL", "#b7ded8", 8, True)
+    text((461, 247), data["stamp"], "#efb8a4", 8, anchor="rt")
+    return image.resize((960, 540), Image.Resampling.NEAREST)
+
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument("--offline",action="store_true");parser.add_argument("--output",type=Path,default=ROOT/"assets"/"dev-room.gif");args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument("--offline",action="store_true");parser.add_argument("--output",type=Path,default=ROOT/"assets"/"developer-loft.gif");args=parser.parse_args()
     data=get_data(args.offline)
     frames=[render(data,i) for i in range(len(data["activity"]) * FRAMES_PER_UPDATE)]
     args.output.parent.mkdir(parents=True,exist_ok=True)
